@@ -1,12 +1,9 @@
-import { useState } from 'react';
 import { CartContext } from './cart-context.js';
 import { useLocalStorage } from '../hooks/useLocalStorage.js';
-import { useNavigate } from 'react-router'; // We will need this for routing later
 
 export function CartProvider({ children }) {
-  // Use localStorage instead of plain useState
+  // Cart stays in localStorage
   const [cart, setCart] = useLocalStorage('campus-eats-cart', []);
-  const [orders, setOrders] = useLocalStorage('campus-eats-orders', []); // Part of B2 lab instructions
 
   const count = cart.reduce((total, line) => total + line.qty, 0);
   const total = cart.reduce((sum, line) => sum + (line.item.price * line.qty), 0);
@@ -32,34 +29,32 @@ export function CartProvider({ children }) {
         .filter((line) => line.qty > 0);
     });
   }
-  
+
   function changeNote(itemId, newNote) {
-    setCart((prev) => 
+    setCart((prev) =>
       prev.map((line) => line.item.id === itemId ? { ...line, note: newNote } : line)
-    )
+    );
   }
 
   function removeFromCart(itemId) {
     setCart((prev) => prev.filter((line) => line.item.id !== itemId));
   }
 
-  function placeOrder(details) {
-    // Add the final order to the orders array
-    setOrders((prev) => [...prev, { ...details, total, items: cart }]);
-    setCart([]); // Clear cart
+  // Lab 6 (Part B4): Clear cart after placeOrders() writes to Firestore
+  function clearCart() {
+    setCart([]);
   }
 
   // Provide the values
   const value = {
     cart,
-    orders,
     count,
     total,
     addToCart,
     changeQty,
     changeNote,
     removeFromCart,
-    placeOrder,
+    clearCart,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

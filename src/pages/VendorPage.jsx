@@ -1,19 +1,17 @@
 import { useParams } from 'react-router'
-import { useVendors } from '../hooks/useVendors.js'
+import { useVendor } from '../hooks/useVendor.js'
 import { useCart } from '../hooks/useCart.js'
 import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 
 export default function VendorPage() {
   const { id } = useParams()
-  const { vendors, loading, error, reload } = useVendors()
+  const { vendor, menu, loading, error } = useVendor(id)
   const { addToCart } = useCart()
 
   if (loading) return <Loading />
-  if (error) return <ErrorMessage message={error} onRetry={reload} />
+  if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
 
-  const vendor = vendors.find((v) => v.id === id)
-  
   if (!vendor) {
     return (
       <div className="card error">
@@ -23,10 +21,13 @@ export default function VendorPage() {
     )
   }
 
+  // Each cart line must know its vendor so orders can be split per vendor in Part B4.
+  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }))
+
   return (
     <section>
       <h2 className="section-title">Menu: {vendor.name}</h2>
-      <MenuList items={vendor.menu} onAdd={addToCart} />
+      <MenuList items={items} onAdd={addToCart} />
     </section>
   )
 }
