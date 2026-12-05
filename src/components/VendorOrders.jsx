@@ -21,6 +21,7 @@ function VendorOrders({ ownerUid }) {
               <p className="muted">
                 {order.items.map((i) => `${i.qty}x ${i.name}`).join(', ')}
               </p>
+              {/* Week 7 personal feature (Digit 7): show item notes on vendor dashboard */}
               {/* MATRIC NUMBER ASSIGNMENT (Digit 7): Show each line's note on the vendor dashboard */}
               {order.items.some((i) => i.note) && (
                 <ul className="muted" style={{ margin: '0.25rem 0', paddingLeft: '1.25rem', fontSize: '0.85rem' }}>
