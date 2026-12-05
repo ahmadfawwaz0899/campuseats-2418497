@@ -32,6 +32,7 @@ export async function placeOrders(user, cart, details) {
       vendorId,
       vendorName: lines[0].item.vendorName,
       vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
+      // Week 6 personal feature (Digit 7): save trimmed item note to Firestore
       items: lines.map(({ item, qty, note }) => ({
         itemId: item.id,
         name: item.name,
